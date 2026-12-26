@@ -1,0 +1,76 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - claude/cloud-environment-setup-nw1o9g  # the default branch, which GitHub Pages serves
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Cards, generated pages and game script
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+
+      # Each check runs even if an earlier one failed, so one run shows every problem.
+      - name: Card format
+        if: ${{ !cancelled() }}
+        run: python3 mandarin/tools/check_sets.py cards
+
+      - name: sets.json matches sets/
+        if: ${{ !cancelled() }}
+        run: python3 mandarin/tools/check_sets.py manifest
+
+      - name: Inline JavaScript parses
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/check-inline-js.mjs firefly-jar/*.html mandarin/quizlet-import.html
+
+      - name: Generated pages match their sources
+        if: ${{ !cancelled() }}
+        run: |
+          python3 firefly-jar/build_play.py
+          python3 mandarin/build_import_page.py
+          changed=$(git status --porcelain -- firefly-jar/play.html mandarin/quizlet-import.html)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            git --no-pager diff --stat
+            echo "::error::A generated page is out of date. Run python3 firefly-jar/build_play.py and python3 mandarin/build_import_page.py, then commit the result."
+            exit 1
+          fi
+
+  pinyin:
+    name: Pinyin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      # Pinned: a new dictionary release could change readings and fail an unrelated change.
+      - run: python3 -m pip install pypinyin==0.56.0
+
+      - name: Pinyin letters fit the characters
+        run: python3 mandarin/tools/check_pinyin_letters.py
+
+      # Lists tone differences and multi-reading characters. Many are only convention, so
+      # this is for a person to read and never fails the build.
+      - name: All pinyin differences (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 mandarin/tools/check_pinyin.py mandarin/sets
