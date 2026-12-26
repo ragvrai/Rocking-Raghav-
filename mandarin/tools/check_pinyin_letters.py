@@ -16,26 +16,32 @@ from pypinyin import Style, pinyin
 
 SETS = pathlib.Path(__file__).resolve().parent.parent / "sets"
 TONE_MARKS = "\u0304\u0301\u030c\u0300"  # macron, acute, caron, grave; ü keeps its dots
+# Digits in a term may be read out (2 as èr or liǎng, 10:15 as shí diǎn yí kè, 50% as bǎi fēn zhī wǔshí) or stay digits.
+NUMBER_WORDS = "ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban|ke|zhi"
+TIME_WORDS = NUMBER_WORDS + "|cha|guo|zheng"  # 7:55 as chà wǔ fēn bā diǎn
 EXTRA_READINGS = {"嗯": {"en"}}  # textbook spelling that pypinyin lacks (it has n and ng)
 
 
 def letters(text):
-    """Lower-case letters only, without tone marks."""
-    text = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if c not in TONE_MARKS)
-    return "".join(c for c in unicodedata.normalize("NFC", text) if c.isalpha())
+    """Lower-case letters and digits only, without tone marks."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if c not in TONE_MARKS)
+    return "".join(c for c in unicodedata.normalize("NFC", text) if c.isalnum())
 
 
 def pattern(term):
-    """A regex for every way to spell the term, or None if it has unknown characters."""
+    """A regex for every way to spell the term, or None if a character has no known reading."""
     spoken = term.split("｜")[-1]  # sentence-pattern cards give pinyin for the example only
+    spoken = unicodedata.normalize("NFKC", spoken)  # full-width Ａ and ２ become A and 2
     parts = []
-    for char in spoken:
-        if char.isdigit():  # 2 can be èr or liǎng, or stay a digit; the rest is still checked
-            parts.append("[a-zü]*")
+    for char in re.findall(r"[0-9]+(?:[.:][0-9]+)*|.", spoken):
+        if char[0] in "0123456789":
+            digits = re.sub(r"\D", "", char)
+            words = TIME_WORDS if ":" in char else NUMBER_WORDS
+            parts.append(f"(?:{digits}|(?:{words})+)")
         elif char == "儿":
             parts.append("(?:er|r)")
-        elif char.isascii() and char.isalpha():
-            parts.append(char.lower())
+        elif char.isalpha() and not unicodedata.name(char, "").startswith("CJK"):
+            parts.append(re.escape(letters(char)))
         elif char.isalpha() or char == "〇":
             found = pinyin(char, style=Style.NORMAL, heteronym=True, v_to_u=True, errors="ignore")
             if not found:
@@ -55,7 +61,8 @@ def main():
             mine = definition.split(" — ")[0]
             expected = pattern(term)
             if expected is None:
-                print(f"not checked: sets/{path.name}:{n}  {term}  (unknown characters)")
+                errors += 1
+                print(f"ERROR sets/{path.name}:{n}  {term}  has a character with no known reading; add it to EXTRA_READINGS")
                 continue
             checked += 1
             if not re.fullmatch(expected, letters(mine)):

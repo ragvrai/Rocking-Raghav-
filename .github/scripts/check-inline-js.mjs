@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+// Comments are matched too, so that a script inside one is skipped.
+const SCRIPT = /<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 const CLASSIC = ['', 'text/javascript', 'application/javascript'];
 
 function parseModule(code) {
@@ -30,6 +31,7 @@ for (const file of files) {
   let parsed = 0;
   for (const match of html.matchAll(SCRIPT)) {
     const [, attrs, code] = match;
+    if (attrs === undefined) continue;
     if (/\ssrc\s*=/i.test(attrs)) continue;
     const type = (attrs.match(/\stype\s*=\s*["']?([^"'\s>]*)/i)?.[1] ?? '').toLowerCase();
     const codeStart = match.index + match[0].indexOf('>') + 1;
