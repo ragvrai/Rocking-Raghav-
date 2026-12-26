@@ -44,9 +44,9 @@ def pattern(term):
             parts.append(re.escape(letters(char)))
         elif char.isalpha() or char == "〇":
             found = pinyin(char, style=Style.NORMAL, heteronym=True, v_to_u=True, errors="ignore")
-            if not found:
+            readings = {letters(r) for r in (found[0] if found else ())} | EXTRA_READINGS.get(char, set())
+            if not readings:
                 return None
-            readings = {letters(r) for r in found[0]} | EXTRA_READINGS.get(char, set())
             parts.append("(?:" + "|".join(sorted(readings)) + ")")
     return "".join(parts)
 
