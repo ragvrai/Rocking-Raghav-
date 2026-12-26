@@ -15,12 +15,13 @@ HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3007]")
 TONE_MARKS = "\u0304\u0301\u030c\u0300"  # macron, acute, caron, grave
 
 
-def pinyin_problem(pinyin):
+def pinyin_problem(pinyin, term):
     if HAN.search(pinyin):
         return "pinyin contains Chinese characters"
     if not re.search(r"[A-Za-z]", unicodedata.normalize("NFD", pinyin)):
         return "pinyin has no letters"
-    if re.search(r"[a-zü][1-5](?![0-9])", pinyin, re.I):
+    numbered = re.findall(r"[a-zü]+[1-5](?![0-9])", pinyin, re.I)
+    if any(n not in term for n in numbered):  # K3 or MP3 copied from the term is fine
         return "pinyin uses tone numbers, not tone marks"
     for char in unicodedata.normalize("NFC", pinyin):
         base, *marks = unicodedata.normalize("NFD", char)
@@ -48,7 +49,7 @@ def line_problem(line):
         return "definition needs ' — ' between pinyin and English"
     if not pinyin.strip() or not english.strip():
         return "pinyin or English is empty"
-    return pinyin_problem(pinyin)
+    return pinyin_problem(pinyin, term)
 
 
 def check_cards():

@@ -16,22 +16,25 @@ from pypinyin import Style, pinyin
 
 SETS = pathlib.Path(__file__).resolve().parent.parent / "sets"
 TONE_MARKS = "\u0304\u0301\u030c\u0300"  # macron, acute, caron, grave; ü keeps its dots
+# Digits in a term may be read out (2 as èr or liǎng, 10:30 as shí diǎn sānshí) or stay digits.
+SPOKEN_NUMBER = ("(?:ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban)+")
 EXTRA_READINGS = {"嗯": {"en"}}  # textbook spelling that pypinyin lacks (it has n and ng)
 
 
 def letters(text):
-    """Lower-case letters only, without tone marks."""
+    """Lower-case letters and digits only, without tone marks."""
     text = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if c not in TONE_MARKS)
-    return "".join(c for c in unicodedata.normalize("NFC", text) if c.isalpha())
+    return "".join(c for c in unicodedata.normalize("NFC", text) if c.isalnum())
 
 
 def pattern(term):
     """A regex for every way to spell the term, or None if it has unknown characters."""
     spoken = term.split("｜")[-1]  # sentence-pattern cards give pinyin for the example only
     parts = []
-    for char in spoken:
-        if char.isdigit():  # 2 can be èr or liǎng, or stay a digit; the rest is still checked
-            parts.append("[a-zü]*")
+    for char in re.findall(r"[0-9]+(?:[.:][0-9]+)*|.", spoken):
+        if char[0] in "0123456789":
+            digits = re.sub(r"\D", "", char)
+            parts.append(f"(?:{digits}|{SPOKEN_NUMBER})")
         elif char == "儿":
             parts.append("(?:er|r)")
         elif char.isascii() and char.isalpha():
