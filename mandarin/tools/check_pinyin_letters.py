@@ -17,7 +17,8 @@ from pypinyin import Style, pinyin
 SETS = pathlib.Path(__file__).resolve().parent.parent / "sets"
 TONE_MARKS = "\u0304\u0301\u030c\u0300"  # macron, acute, caron, grave; ü keeps its dots
 # Digits in a term may be read out (2 as èr or liǎng, 10:15 as shí diǎn yí kè, 50% as bǎi fēn zhī wǔshí) or stay digits.
-SPOKEN_NUMBER = ("(?:ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban|ke|zhi)+")
+NUMBER_WORDS = "ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban|ke|zhi"
+TIME_WORDS = NUMBER_WORDS + "|cha|guo|zheng"  # 7:55 as chà wǔ fēn bā diǎn
 EXTRA_READINGS = {"嗯": {"en"}}  # textbook spelling that pypinyin lacks (it has n and ng)
 
 
@@ -35,7 +36,8 @@ def pattern(term):
     for char in re.findall(r"[0-9]+(?:[.:][0-9]+)*|.", spoken):
         if char[0] in "0123456789":
             digits = re.sub(r"\D", "", char)
-            parts.append(f"(?:{digits}|{SPOKEN_NUMBER})")
+            words = TIME_WORDS if ":" in char else NUMBER_WORDS
+            parts.append(f"(?:{digits}|(?:{words})+)")
         elif char == "儿":
             parts.append("(?:er|r)")
         elif char.isalpha() and not unicodedata.name(char, "").startswith("CJK"):
