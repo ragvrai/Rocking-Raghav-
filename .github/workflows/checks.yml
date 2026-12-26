@@ -36,7 +36,7 @@ jobs:
 
       - name: Inline JavaScript parses
         if: ${{ !cancelled() }}
-        run: node .github/scripts/check-inline-js.mjs firefly-jar/*.html
+        run: node .github/scripts/check-inline-js.mjs firefly-jar/*.html mandarin/quizlet-import.html
 
       - name: Generated pages match their sources
         if: ${{ !cancelled() }}

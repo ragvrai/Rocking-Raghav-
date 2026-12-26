@@ -20,7 +20,7 @@ def pinyin_problem(pinyin):
         return "pinyin contains Chinese characters"
     if not re.search(r"[A-Za-z]", unicodedata.normalize("NFD", pinyin)):
         return "pinyin has no letters"
-    if re.search(r"[a-zü][1-5](?![0-9])", pinyin):
+    if re.search(r"[a-zü][1-5](?![0-9])", pinyin, re.I):
         return "pinyin uses tone numbers, not tone marks"
     for char in unicodedata.normalize("NFC", pinyin):
         base, *marks = unicodedata.normalize("NFD", char)
@@ -89,6 +89,9 @@ def check_manifest():
         errors.append(f"sets.json lists {name}, which is not in sets/")
     for name in sorted(names - set(listed)):
         errors.append(f"sets/{name} is not listed in sets.json")
+    for path in files:
+        if path.suffix != ".tsv" or not path.is_file():
+            errors.append(f"sets/{path.name} must be a .tsv file, or its cards are not checked")
     seen = {}
     for path in files:
         if path.is_file():

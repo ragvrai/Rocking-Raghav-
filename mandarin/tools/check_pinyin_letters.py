@@ -26,13 +26,13 @@ def letters(text):
 
 
 def pattern(term):
-    """A regex for every way to spell the term, or None if it has digits or unknown characters."""
+    """A regex for every way to spell the term, or None if it has unknown characters."""
     spoken = term.split("｜")[-1]  # sentence-pattern cards give pinyin for the example only
     parts = []
     for char in spoken:
-        if char.isdigit():
-            return None
-        if char == "儿":
+        if char.isdigit():  # 2 can be èr or liǎng, or stay a digit; the rest is still checked
+            parts.append("[a-zü]*")
+        elif char == "儿":
             parts.append("(?:er|r)")
         elif char.isascii() and char.isalpha():
             parts.append(char.lower())
@@ -55,7 +55,7 @@ def main():
             mine = definition.split(" — ")[0]
             expected = pattern(term)
             if expected is None:
-                print(f"not checked: sets/{path.name}:{n}  {term}  (digits or unknown characters)")
+                print(f"not checked: sets/{path.name}:{n}  {term}  (unknown characters)")
                 continue
             checked += 1
             if not re.fullmatch(expected, letters(mine)):
