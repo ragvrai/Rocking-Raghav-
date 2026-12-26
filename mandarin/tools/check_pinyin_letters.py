@@ -16,8 +16,8 @@ from pypinyin import Style, pinyin
 
 SETS = pathlib.Path(__file__).resolve().parent.parent / "sets"
 TONE_MARKS = "\u0304\u0301\u030c\u0300"  # macron, acute, caron, grave; ü keeps its dots
-# Digits in a term may be read out (2 as èr or liǎng, 10:30 as shí diǎn sānshí) or stay digits.
-SPOKEN_NUMBER = ("(?:ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban)+")
+# Digits in a term may be read out (2 as èr or liǎng, 10:15 as shí diǎn yí kè, 50% as bǎi fēn zhī wǔshí) or stay digits.
+SPOKEN_NUMBER = ("(?:ling|yi|yao|er|liang|san|si|wu|liu|qi|ba|jiu|shi|bai|qian|wan|dian|fen|ban|ke|zhi)+")
 EXTRA_READINGS = {"嗯": {"en"}}  # textbook spelling that pypinyin lacks (it has n and ng)
 
 

@@ -20,6 +20,7 @@ def pinyin_problem(pinyin, term):
         return "pinyin contains Chinese characters"
     if not re.search(r"[A-Za-z]", unicodedata.normalize("NFD", pinyin)):
         return "pinyin has no letters"
+    term, pinyin = (unicodedata.normalize("NFKC", text) for text in (term, pinyin))
     numbered = re.findall(r"[a-zü]+[1-5](?![0-9])", pinyin, re.I)
     if any(n not in term for n in numbered):  # K3 or MP3 copied from the term is fine
         return "pinyin uses tone numbers, not tone marks"
