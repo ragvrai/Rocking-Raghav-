@@ -10,6 +10,7 @@ Flashcard sets for Quizlet, in simplified characters with tone-marked pinyin and
 - `sets.json`: the sets in study order, with titles and groups.
 - `build_import_page.py`: rebuilds `quizlet-import.html` from the two above. It uses `import-page.template.html`.
 - `tools/check_pinyin.py`: compares each card's pinyin with a pinyin dictionary.
+- `tools/check_sets.py` and `tools/check_pinyin_letters.py`: the card checks GitHub runs on every pull request.
 
 ## Import into Quizlet by hand
 

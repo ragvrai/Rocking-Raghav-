@@ -8,6 +8,7 @@ The user is learning Mandarin at roughly HSK 2–3 level, studies with Quizlet, 
 - `mandarin/sets.json` lists the sets in display order, each with a title, a group and a tile character.
 - After changing any set, run `python3 mandarin/build_import_page.py`. Then republish `mandarin/quizlet-import.html` to the existing artifact https://claude.ai/artifact/FEBv5K2uPV6Z578vXYmpnL so the user's link stays the same: read it first, then publish with it as `url`.
 - Check pinyin with `pip install pypinyin && python3 mandarin/tools/check_pinyin.py mandarin/sets`.
+- `.github/workflows/checks.yml` checks pull requests and the default branch. Before committing card changes, run `python3 mandarin/tools/check_sets.py` and `python3 mandarin/tools/check_pinyin_letters.py`; both must pass.
 - Pinyin conventions: tone marks; neutral tones unmarked (xièxie); erhua written as -r (nǎr); the tone changes of 一 and 不 written as spoken (yíxià, búcuò); third-tone sandhi not written (nǐ hǎo).
 
 ### Textbook pages come first
