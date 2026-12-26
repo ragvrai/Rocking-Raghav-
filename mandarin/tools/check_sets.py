@@ -22,7 +22,7 @@ def pinyin_problem(pinyin, term):
         return "pinyin has no letters"
     term, pinyin = (unicodedata.normalize("NFKC", text) for text in (term, pinyin))
     numbered = re.findall(r"[a-zü]+[1-5](?![0-9])", pinyin, re.I)
-    if any(n not in term for n in numbered):  # K3 or MP3 copied from the term is fine
+    if any(n.lower() not in term.lower() for n in numbered):  # K3 or MP3 copied from the term is fine
         return "pinyin uses tone numbers, not tone marks"
     for char in unicodedata.normalize("NFC", pinyin):
         base, *marks = unicodedata.normalize("NFD", char)
